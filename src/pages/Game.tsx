@@ -3,14 +3,16 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
 import { ArrowLeft, Clock, DollarSign, Cpu, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { generateProblem, problemTypes, type Problem } from "@/lib/numericalMethods";
 
 interface Module {
   id: number;
   type: string;
   status: "pending" | "active" | "solved" | "failed";
-  problem: string;
+  problem: Problem | null;
 }
 
 const Game = () => {
@@ -27,30 +29,19 @@ const Game = () => {
   const [currentMoney, setCurrentMoney] = useState(0);
   const [modules, setModules] = useState<Module[]>([]);
   const [currentModuleIndex, setCurrentModuleIndex] = useState(0);
+  const [userAnswer, setUserAnswer] = useState("");
 
   // Generate initial modules
   useEffect(() => {
-    const moduleTypes = [
-      "Interpolación Lineal",
-      "Newton-Raphson",
-      "Método de la Secante",
-      "Gauss-Jordan",
-      "Integración Trapezoidal",
-      "Diferenciación Central",
-      "Runge-Kutta",
-      "Método de Bisección",
-      "Punto Fijo",
-      "Simpson 1/3",
-      "Lagrange",
-      "Jacobi"
-    ];
-
-    const generatedModules: Module[] = Array.from({ length: totalModules }, (_, i) => ({
-      id: i + 1,
-      type: moduleTypes[Math.floor(Math.random() * moduleTypes.length)],
-      status: i === 0 ? "active" : "pending",
-      problem: `Módulo ${i + 1}: ${moduleTypes[Math.floor(Math.random() * moduleTypes.length)]}`
-    }));
+    const generatedModules: Module[] = Array.from({ length: totalModules }, (_, i) => {
+      const randomType = problemTypes[Math.floor(Math.random() * problemTypes.length)];
+      return {
+        id: i + 1,
+        type: randomType,
+        status: i === 0 ? "active" : "pending",
+        problem: i === 0 ? generateProblem(randomType) : null
+      };
+    });
 
     setModules(generatedModules);
   }, [totalModules]);
@@ -77,13 +68,39 @@ const Game = () => {
   };
 
   const handleSolveModule = () => {
+    const currentModule = modules[currentModuleIndex];
+    if (!currentModule.problem) return;
+
+    const userValue = parseFloat(userAnswer);
+    const correctAnswer = currentModule.problem.answer;
+    const tolerance = 0.01; // 1% tolerance
+
+    if (isNaN(userValue)) {
+      toast.error("Por favor ingresa un número válido");
+      return;
+    }
+
+    const isCorrect = Math.abs(userValue - correctAnswer) <= Math.abs(correctAnswer * tolerance);
+
+    if (!isCorrect) {
+      toast.error(`Respuesta incorrecta. La respuesta correcta era: ${correctAnswer}`);
+      const updatedModules = [...modules];
+      updatedModules[currentModuleIndex].status = "failed";
+      setModules(updatedModules);
+      setTimeout(() => navigate("/"), 3000);
+      return;
+    }
+
     const updatedModules = [...modules];
     updatedModules[currentModuleIndex].status = "solved";
     
     if (currentModuleIndex + 1 < totalModules) {
-      updatedModules[currentModuleIndex + 1].status = "active";
-      setCurrentModuleIndex(currentModuleIndex + 1);
-      toast.success(`Módulo ${currentModuleIndex + 1} completado!`);
+      const nextIndex = currentModuleIndex + 1;
+      updatedModules[nextIndex].status = "active";
+      updatedModules[nextIndex].problem = generateProblem(updatedModules[nextIndex].type);
+      setCurrentModuleIndex(nextIndex);
+      setUserAnswer("");
+      toast.success(`¡Módulo ${currentModuleIndex + 1} completado correctamente!`);
     } else {
       // All modules completed
       toast.success("¡Computadora desarmada exitosamente!");
@@ -198,42 +215,68 @@ const Game = () => {
 
               {/* Problem Display Area */}
               <div className="bg-background/50 border-2 border-primary/30 rounded-lg p-8 mb-6 min-h-[400px]">
-                <div className="font-mono text-sm space-y-4">
-                  <p className="text-accent">&gt; INICIANDO MÓDULO {currentModuleIndex + 1}...</p>
-                  <p className="text-primary">&gt; TIPO: {modules[currentModuleIndex]?.type}</p>
-                  <p className="text-muted-foreground">&gt; ESTADO: ESPERANDO RESOLUCIÓN</p>
-                  
-                  <div className="mt-8 p-6 border-2 border-dashed border-primary/30 rounded">
-                    <p className="text-center text-muted-foreground mb-4">
-                      [ÁREA DE PROBLEMA]
-                    </p>
-                    <p className="text-sm text-center text-primary">
-                      En una implementación completa, aquí se mostraría el problema específico de métodos numéricos
-                      generado aleatoriamente según el tipo de módulo.
-                    </p>
-                    <p className="text-xs text-center text-muted-foreground mt-4">
-                      Por ejemplo: ecuaciones, tablas de datos, parámetros, etc.
-                    </p>
-                  </div>
+                {modules[currentModuleIndex]?.problem ? (
+                  <div className="font-mono text-sm space-y-4">
+                    <p className="text-accent">&gt; MÓDULO {currentModuleIndex + 1} ACTIVO</p>
+                    <p className="text-primary">&gt; TIPO: {modules[currentModuleIndex].type}</p>
+                    <p className="text-muted-foreground">&gt; ESTADO: ESPERANDO RESOLUCIÓN</p>
+                    
+                    <div className="mt-6 p-6 border-2 border-primary/30 rounded bg-background/30">
+                      <h3 className="text-accent font-bold mb-3">&gt; PROBLEMA:</h3>
+                      {modules[currentModuleIndex].problem.description.map((line, i) => (
+                        <p key={i} className="text-foreground mb-2">{line}</p>
+                      ))}
 
-                  <div className="mt-6 space-y-2">
-                    <p className="text-accent">&gt; MODO: {mode.toUpperCase()}</p>
-                    <p className="text-secondary">&gt; NIVEL: {level.toUpperCase()}</p>
-                    {mode === "cooperative" && (
-                      <p className="text-primary">&gt; El Técnico debe consultar el manual para las fórmulas y procedimientos</p>
-                    )}
+                      <h3 className="text-accent font-bold mt-6 mb-3">&gt; DATOS:</h3>
+                      {modules[currentModuleIndex].problem.data.map((line, i) => (
+                        <p key={i} className="text-foreground/90 mb-1">{line}</p>
+                      ))}
+
+                      <h3 className="text-accent font-bold mt-6 mb-3">&gt; FÓRMULA:</h3>
+                      <p className="text-secondary font-semibold">{modules[currentModuleIndex].problem.formula}</p>
+                    </div>
+
+                    <div className="mt-6 space-y-2">
+                      <p className="text-accent">&gt; MODO: {mode.toUpperCase()}</p>
+                      <p className="text-secondary">&gt; NIVEL: {level.toUpperCase()}</p>
+                      {mode === "cooperative" && (
+                        <p className="text-primary">&gt; El Técnico debe consultar el manual para las fórmulas y procedimientos</p>
+                      )}
+                    </div>
+
+                    <div className="mt-6 p-4 border border-accent/30 rounded bg-background/20">
+                      <label className="text-accent font-bold block mb-2">&gt; INGRESA TU RESPUESTA:</label>
+                      <Input
+                        type="number"
+                        step="0.0001"
+                        value={userAnswer}
+                        onChange={(e) => setUserAnswer(e.target.value)}
+                        placeholder="Resultado numérico..."
+                        className="font-mono bg-background/50 border-primary/50 text-foreground"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleSolveModule();
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="flex items-center justify-center h-full">
+                    <p className="text-muted-foreground">Cargando problema...</p>
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}
               <div className="flex gap-4">
                 <Button
                   onClick={handleSolveModule}
-                  className="flex-1 bg-accent hover:bg-accent/80 text-accent-foreground"
+                  disabled={!userAnswer}
+                  className="flex-1 bg-accent hover:bg-accent/80 text-accent-foreground disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-2" />
-                  RESOLVER MÓDULO
+                  VERIFICAR RESPUESTA
                 </Button>
                 <Button
                   variant="outline"
@@ -247,8 +290,8 @@ const Game = () => {
               <div className="mt-6 p-4 bg-background/30 border border-primary/20 rounded text-sm text-muted-foreground">
                 <p className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-primary" />
-                  Esta es una versión de demostración. En la versión completa, cada módulo generaría problemas
-                  matemáticos específicos que el jugador debe resolver correctamente.
+                  Resuelve el problema usando los datos y la fórmula proporcionados. La respuesta debe tener máximo 4 decimales.
+                  Tolerancia de error: ±1%
                 </p>
               </div>
             </Card>
