@@ -35,7 +35,7 @@ const generateLinearInterpolation = (): Problem => {
       `x = ${x}`
     ],
     formula: "f(x) = f(x₀) + [(f(x₁) - f(x₀)) / (x₁ - x₀)] × (x - x₀)",
-    answer: Number(answer.toFixed(4))
+    answer: Number(answer.toFixed(9))
   };
 };
 
@@ -50,7 +50,7 @@ const generateNewtonRaphson = (): Problem => {
   const selected = functions[Math.floor(Math.random() * functions.length)];
   
   // Simulación simplificada (en producción calcularías las iteraciones)
-  const answer = randomRange(1, 3, 4);
+  const answer = randomRange(1, 3, 9);
   
   return {
     type: "Newton-Raphson",
@@ -73,7 +73,7 @@ const generateSecant = (): Problem => {
   const x0 = randomRange(0, 2, 1);
   const x1 = x0 + randomRange(0.5, 1.5, 1);
   
-  const answer = randomRange(1, 3, 4);
+  const answer = randomRange(1, 3, 9);
   
   return {
     type: "Método de la Secante",
@@ -84,8 +84,8 @@ const generateSecant = (): Problem => {
     data: [
       `x₀ = ${x0}`,
       `x₁ = ${x1}`,
-      `f(x₀) = ${randomRange(-5, 0, 4)}`,
-      `f(x₁) = ${randomRange(-3, 2, 4)}`
+      `f(x₀) = ${randomRange(-5, 0, 9)}`,
+      `f(x₁) = ${randomRange(-3, 2, 9)}`
     ],
     formula: "xₙ₊₁ = xₙ - f(xₙ) × [(xₙ - xₙ₋₁) / (f(xₙ) - f(xₙ₋₁))]",
     answer
@@ -97,7 +97,7 @@ const generateBisection = (): Problem => {
   const a = randomRange(0, 2, 1);
   const b = a + randomRange(2, 4, 1);
   
-  const answer = randomRange(a, b, 4);
+  const answer = randomRange(a, b, 9);
   
   return {
     type: "Método de Bisección",
@@ -106,8 +106,8 @@ const generateBisection = (): Problem => {
       `Realizar 3 iteraciones`
     ],
     data: [
-      `a = ${a}, f(a) = ${(a*a - 5).toFixed(4)}`,
-      `b = ${b}, f(b) = ${(b*b - 5).toFixed(4)}`
+      `a = ${a}, f(a) = ${(a*a - 5).toFixed(9)}`,
+      `b = ${b}, f(b) = ${(b*b - 5).toFixed(9)}`
     ],
     formula: "c = (a + b) / 2, luego analizar el signo de f(c)",
     answer
@@ -119,7 +119,7 @@ const generateFalsePosition = (): Problem => {
   const a = randomRange(1, 2, 1);
   const b = a + randomRange(1, 3, 1);
   
-  const answer = randomRange(a, b, 4);
+  const answer = randomRange(a, b, 9);
   
   return {
     type: "Método de Falsa Posición",
@@ -128,8 +128,8 @@ const generateFalsePosition = (): Problem => {
       `Realizar 2 iteraciones`
     ],
     data: [
-      `a = ${a}, f(a) = ${randomRange(-2, 0, 4)}`,
-      `b = ${b}, f(b) = ${randomRange(0, 3, 4)}`
+      `a = ${a}, f(a) = ${randomRange(-2, 0, 9)}`,
+      `b = ${b}, f(b) = ${randomRange(0, 3, 9)}`
     ],
     formula: "c = [a×f(b) - b×f(a)] / [f(b) - f(a)]",
     answer
@@ -139,7 +139,7 @@ const generateFalsePosition = (): Problem => {
 // PUNTO FIJO
 const generateFixedPoint = (): Problem => {
   const x0 = randomRange(0, 2, 1);
-  const answer = randomRange(0.5, 1.5, 4);
+  const answer = randomRange(0.5, 1.5, 9);
   
   return {
     type: "Método de Punto Fijo",
@@ -162,7 +162,7 @@ const generateTrapezoidal = (): Problem => {
   const b = a + randomRange(2, 4, 1);
   const n = Math.floor(Math.random() * 3) + 2; // 2 a 4 intervalos
   
-  const answer = randomRange(5, 20, 4);
+  const answer = randomRange(5, 20, 9);
   
   return {
     type: "Regla Trapezoidal",
@@ -172,7 +172,7 @@ const generateTrapezoidal = (): Problem => {
     ],
     data: [
       `a = ${a}, b = ${b}`,
-      `h = (b - a) / n = ${((b - a) / n).toFixed(4)}`,
+      `h = (b - a) / n = ${((b - a) / n).toFixed(9)}`,
       `n = ${n}`
     ],
     formula: "I ≈ (h/2) × [f(a) + 2∑f(xᵢ) + f(b)]",
@@ -185,7 +185,7 @@ const generateSimpson = (): Problem => {
   const a = randomRange(0, 1, 1);
   const b = a + 2; // Simpson requiere número par de intervalos
   
-  const answer = randomRange(3, 15, 4);
+  const answer = randomRange(3, 15, 9);
   
   return {
     type: "Regla de Simpson 1/3",
@@ -195,7 +195,7 @@ const generateSimpson = (): Problem => {
     ],
     data: [
       `a = ${a}, b = ${b}`,
-      `h = (b - a) / 4 = ${((b - a) / 4).toFixed(4)}`,
+      `h = (b - a) / 4 = ${((b - a) / 4).toFixed(9)}`,
       `n = 4 (par)`
     ],
     formula: "I ≈ (h/3) × [f(a) + 4∑f(x₂ᵢ₋₁) + 2∑f(x₂ᵢ) + f(b)]",
@@ -210,7 +210,7 @@ const generateEuler = (): Problem => {
   const h = 0.1;
   const steps = Math.floor(Math.random() * 3) + 2; // 2 a 4 pasos
   
-  const answer = randomRange(y0, y0 + 2, 4);
+  const answer = randomRange(y0, y0 + 2, 9);
   
   return {
     type: "Método de Euler",
@@ -235,7 +235,7 @@ const generateRungeKutta = (): Problem => {
   const y0 = randomRange(1, 2, 1);
   const h = 0.1;
   
-  const answer = randomRange(y0, y0 + 1, 4);
+  const answer = randomRange(y0, y0 + 1, 9);
   
   return {
     type: "Runge-Kutta (RK4)",
@@ -262,7 +262,7 @@ const generateLagrange = (): Problem => {
   ];
   
   const xTarget = randomRange(points[0].x + 0.5, points[1].x - 0.5, 1);
-  const answer = randomRange(2, 6, 4);
+  const answer = randomRange(2, 6, 9);
   
   return {
     type: "Interpolación de Lagrange",
@@ -287,7 +287,7 @@ const generateDividedDifferences = (): Problem => {
   ];
   
   const xTarget = randomRange(points[0].x + 0.5, points[1].x - 0.5, 1);
-  const answer = randomRange(3, 7, 4);
+  const answer = randomRange(3, 7, 9);
   
   return {
     type: "Diferencias Divididas de Newton",
@@ -316,7 +316,7 @@ const generateNewtonForward = (): Problem => {
   ];
   
   const xTarget = Number((x0 + h * 1.5).toFixed(2));
-  const answer = randomRange(1.5, 3, 4);
+  const answer = randomRange(1.5, 3, 9);
   
   return {
     type: "Newton Hacia Adelante",
@@ -344,7 +344,7 @@ const generateNewtonBackward = (): Problem => {
   ];
   
   const xTarget = Number((xn - h * 0.5).toFixed(2));
-  const answer = randomRange(3, 4, 4);
+  const answer = randomRange(3, 4, 9);
   
   return {
     type: "Newton Hacia Atrás",

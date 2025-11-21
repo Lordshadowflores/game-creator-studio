@@ -255,7 +255,7 @@ const Game = () => {
                       <label className="text-accent font-bold block mb-2">&gt; INGRESA TU RESPUESTA:</label>
                       <Input
                         type="number"
-                        step="0.0001"
+                        step="0.000000001"
                         value={userAnswer}
                         onChange={(e) => setUserAnswer(e.target.value)}
                         placeholder="Resultado numérico..."
@@ -297,7 +297,7 @@ const Game = () => {
               <div className="mt-6 p-4 bg-background/30 border border-primary/20 rounded text-sm text-muted-foreground">
                 <p className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-primary" />
-                  Resuelve el problema usando los datos y la fórmula proporcionados. La respuesta debe tener máximo 4 decimales.
+                  Resuelve el problema usando los datos y la fórmula proporcionados. La respuesta debe tener máximo 9 decimales.
                   Tolerancia de error: ±1%
                 </p>
               </div>
