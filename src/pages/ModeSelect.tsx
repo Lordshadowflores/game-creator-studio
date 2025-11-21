@@ -177,9 +177,6 @@ const ModeSelect = () => {
                 <p className="flex items-center gap-2 mb-2">
                   <span className="text-accent">&gt;</span> Penalización por tiempo excedido
                 </p>
-                <p className="flex items-center gap-2">
-                  <span className="text-accent">&gt;</span> Manual técnico disponible en todo momento
-                </p>
               </div>
             </div>
           </Card>

@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Cpu, Users, User, BookOpen } from "lucide-react";
+import { Cpu, Users, User } from "lucide-react";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -118,23 +118,6 @@ const Home = () => {
           </div>
         </div>
 
-        {/* Manual Access */}
-        <div className="max-w-3xl mx-auto mt-12">
-          <Card className="bg-card/60 backdrop-blur-sm border-accent/50 p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <BookOpen className="w-8 h-8 text-accent" />
-                <div>
-                  <h3 className="text-lg font-bold text-accent">MANUAL TÉCNICO</h3>
-                  <p className="text-sm text-muted-foreground">Descarga el manual de procedimientos</p>
-                </div>
-              </div>
-              <Button variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
-                DESCARGAR MANUAL
-              </Button>
-            </div>
-          </Card>
-        </div>
 
         {/* Footer */}
         <div className="text-center mt-12 text-muted-foreground text-sm">
