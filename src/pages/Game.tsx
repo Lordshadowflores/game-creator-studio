@@ -31,19 +31,20 @@ const Game = () => {
   const [currentModuleIndex, setCurrentModuleIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState("");
 
-  // Generate initial modules
+  // Generate initial modules - all unlocked
   useEffect(() => {
     const generatedModules: Module[] = Array.from({ length: totalModules }, (_, i) => {
       const randomType = problemTypes[Math.floor(Math.random() * problemTypes.length)];
       return {
         id: i + 1,
         type: randomType,
-        status: i === 0 ? "active" : "pending",
-        problem: i === 0 ? generateProblem(randomType) : null
+        status: "pending",
+        problem: generateProblem(randomType) // Generate problem for all modules
       };
     });
 
     setModules(generatedModules);
+    setCurrentModuleIndex(0); // Start with first module selected
   }, [totalModules]);
 
   // Timer countdown
@@ -93,23 +94,25 @@ const Game = () => {
 
     const updatedModules = [...modules];
     updatedModules[currentModuleIndex].status = "solved";
+    setModules(updatedModules);
+    setUserAnswer("");
+    toast.success(`¡Módulo ${currentModuleIndex + 1} completado correctamente!`);
     
-    if (currentModuleIndex + 1 < totalModules) {
-      const nextIndex = currentModuleIndex + 1;
-      updatedModules[nextIndex].status = "active";
-      updatedModules[nextIndex].problem = generateProblem(updatedModules[nextIndex].type);
-      setCurrentModuleIndex(nextIndex);
-      setUserAnswer("");
-      toast.success(`¡Módulo ${currentModuleIndex + 1} completado correctamente!`);
-    } else {
-      // All modules completed
+    // Check if all modules are completed
+    const solvedCount = updatedModules.filter(m => m.status === "solved").length;
+    if (solvedCount === totalModules) {
       toast.success("¡Computadora desarmada exitosamente!");
       const rewardAmount = parseInt(reward.replace(/[$,]/g, ""));
       setCurrentMoney(currentMoney + rewardAmount);
       setTimeout(() => navigate("/"), 3000);
     }
-    
-    setModules(updatedModules);
+  };
+
+  const handleSelectModule = (index: number) => {
+    if (modules[index].status !== "failed") {
+      setCurrentModuleIndex(index);
+      setUserAnswer("");
+    }
   };
 
   const formatTime = (seconds: number) => {
@@ -119,7 +122,8 @@ const Game = () => {
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const progress = ((currentModuleIndex) / totalModules) * 100;
+  const solvedModules = modules.filter(m => m.status === "solved").length;
+  const progress = (solvedModules / totalModules) * 100;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-tech-darker via-background to-tech-dark relative overflow-hidden">
@@ -160,7 +164,7 @@ const Game = () => {
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-muted-foreground">PROGRESO DE DESARMADO</span>
             <span className="text-sm font-bold text-primary">
-              {currentModuleIndex} / {totalModules} MÓDULOS
+              {solvedModules} / {totalModules} MÓDULOS COMPLETADOS
             </span>
           </div>
           <Progress value={progress} className="h-3" />
@@ -175,16 +179,17 @@ const Game = () => {
                 MÓDULOS DEL SISTEMA
               </h2>
               <div className="space-y-2 max-h-[600px] overflow-y-auto">
-                {modules.map((module) => (
+                {modules.map((module, index) => (
                   <div
                     key={module.id}
-                    className={`p-3 rounded border-2 transition-all ${
-                      module.status === "active"
+                    onClick={() => handleSelectModule(index)}
+                    className={`p-3 rounded border-2 transition-all cursor-pointer hover:border-primary/50 ${
+                      index === currentModuleIndex
                         ? "border-primary bg-primary/10"
                         : module.status === "solved"
                         ? "border-accent bg-accent/10"
                         : module.status === "failed"
-                        ? "border-destructive bg-destructive/10"
+                        ? "border-destructive bg-destructive/10 cursor-not-allowed"
                         : "border-border bg-background/50"
                     }`}
                   >
@@ -192,7 +197,9 @@ const Game = () => {
                       <div className="flex items-center gap-2">
                         {module.status === "solved" && <CheckCircle2 className="w-4 h-4 text-accent" />}
                         {module.status === "failed" && <XCircle className="w-4 h-4 text-destructive" />}
-                        {module.status === "active" && <AlertCircle className="w-4 h-4 text-primary animate-pulse" />}
+                        {index === currentModuleIndex && module.status !== "solved" && module.status !== "failed" && (
+                          <AlertCircle className="w-4 h-4 text-primary animate-pulse" />
+                        )}
                         <span className="text-sm font-mono">MÓDULO {module.id}</span>
                       </div>
                     </div>
