@@ -280,16 +280,10 @@ const Game = () => {
                 <Button
                   onClick={handleSolveModule}
                   disabled={!userAnswer}
-                  className="flex-1 bg-accent hover:bg-accent/80 text-accent-foreground disabled:opacity-50"
+                  className="w-full bg-accent hover:bg-accent/80 text-accent-foreground disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-2" />
                   VERIFICAR RESPUESTA
-                </Button>
-                <Button
-                  variant="outline"
-                  className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-                >
-                  CONSULTAR MANUAL
                 </Button>
               </div>
 
