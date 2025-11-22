@@ -240,12 +240,13 @@ const generateRungeKutta = (): Problem => {
   return {
     type: "Runge-Kutta (RK4)",
     description: [
-      `Resolver y' = -2xy con y(${x0}) = ${y0}`,
+      `Resolver y' = -2ty con y(${x0}) = ${y0}`,
       `Calcular y(${(x0 + h).toFixed(1)}) usando RK4`
     ],
     data: [
-      `Ecuación diferencial: y' = -2xy`,
+      `Ecuación diferencial: y' = -2ty`,
       `Condición inicial: y(${x0}) = ${y0}`,
+      `t = 0`,
       `Tamaño de paso: h = ${h}`
     ],
     formula: "yₙ₊₁ = yₙ + (h/6) × (k₁ + 2k₂ + 2k₃ + k₄)",
